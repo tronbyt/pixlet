@@ -197,8 +197,31 @@ func drawStringWrapped(dc *gg.Context, lines []string, x, y, ax, ay, width, line
 	}
 }
 
+// trimLines trims leading and trailing whitespace from each line of text.
+//
+// gg's WordWrap splits each line into alternating runs and assumes they
+// go word, space, word, space. It measures only the word slots. A line
+// that starts with whitespace shifts the pairs by one, so gg measures the
+// spaces and appends each word unmeasured, and the line wraps one word
+// late (it can overflow the width by a whole word). gg trims leading and
+// trailing whitespace from every line after wrapping anyway, so trimming
+// first changes nothing visible except fixing the wrap.
+//
+// Lines that are only whitespace are left as they are: gg turns them into
+// a blank line, whereas an empty line is dropped, and apps may use " " as
+// a spacer.
+func trimLines(text string) string {
+	lines := strings.Split(text, "\n")
+	for i, line := range lines {
+		if trimmed := strings.TrimSpace(line); trimmed != "" {
+			lines[i] = trimmed
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
 func wrapContent(dc *gg.Context, face font.Face, text string, width float64, wordBreak bool) []string {
-	lines := dc.WordWrap(text, width)
+	lines := dc.WordWrap(trimLines(text), width)
 	if !wordBreak {
 		return lines
 	}
