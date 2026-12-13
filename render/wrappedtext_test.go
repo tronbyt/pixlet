@@ -6,6 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/tronbyt/gg"
 )
 
 func TestWrappedTextWithBounds(t *testing.T) {
@@ -262,4 +263,71 @@ func TestWrappedTextWordBreak(t *testing.T) {
 
 	// Should be multiple lines, so height should be significantly larger.
 	assert.Greater(t, bounds2.Dy(), singleLineHeight, "WordBreak should wrap text and increase height")
+}
+
+// wrapLines returns the lines WrappedText draws for text in the given font
+// and width.
+func wrapLines(t *testing.T, fontName, text string, width int, wordBreak bool) []string {
+	t.Helper()
+	face, err := GetFont(fontName)
+	require.NoError(t, err)
+	dc := gg.NewContext(width, 0)
+	dc.SetFontFace(face)
+	return wrapContent(dc, face, text, float64(width), wordBreak)
+}
+
+func assertLinesFit(t *testing.T, fontName string, lines []string, width int) {
+	t.Helper()
+	face, err := GetFont(fontName)
+	require.NoError(t, err)
+	dc := gg.NewContext(width, 0)
+	dc.SetFontFace(face)
+	for _, line := range lines {
+		w, _ := dc.MeasureString(line)
+		assert.LessOrEqual(t, w, float64(width), "line %q is wider than %d", line, width)
+	}
+}
+
+func TestWrappedTextLeadingSpace(t *testing.T) {
+	want := []string{"Pearl Harbor Remembrance", "Day"}
+	require.Equal(t, want, wrapLines(t, "tb-8", "Pearl Harbor Remembrance Day", 128, false))
+
+	// A leading space must not change where the text wraps.
+	lines := wrapLines(t, "tb-8", " Pearl Harbor Remembrance Day", 128, false)
+	assert.Equal(t, want, lines)
+	assertLinesFit(t, "tb-8", lines, 128)
+
+	// Same for a leading space after a newline.
+	lines = wrapLines(t, "tb-8", "Today\n Pearl Harbor Remembrance Day", 128, false)
+	assert.Equal(t, []string{"Today", "Pearl Harbor Remembrance", "Day"}, lines)
+	assertLinesFit(t, "tb-8", lines, 128)
+
+	// And the widget is as tall as the clean text.
+	clean := &WrappedText{Content: "Pearl Harbor Remembrance Day", Font: "tb-8"}
+	require.NoError(t, clean.Init(nil))
+	padded := &WrappedText{Content: " Pearl Harbor Remembrance Day", Font: "tb-8"}
+	require.NoError(t, padded.Init(nil))
+	bounds := image.Rect(0, 0, 128, 64)
+	assert.Equal(t, clean.PaintBounds(bounds, 0), padded.PaintBounds(bounds, 0))
+}
+
+func TestWrappedTextTrailingSpaceAndCleanText(t *testing.T) {
+	want := []string{"Pearl Harbor Remembrance", "Day"}
+	assert.Equal(t, want, wrapLines(t, "tb-8", "Pearl Harbor Remembrance Day ", 128, false))
+	assert.Equal(t, want, wrapLines(t, "tb-8", "Pearl Harbor Remembrance Day", 128, false))
+	assert.Equal(t, []string{"AB CD."}, wrapLines(t, "tb-8", "AB CD.", 64, false))
+}
+
+func TestWrappedTextWhitespaceOnlyLine(t *testing.T) {
+	// A whitespace-only line is kept as a blank line; an empty line is dropped.
+	assert.Equal(t, []string{"a", "", "b"}, wrapLines(t, "tb-8", "a\n \nb", 64, false))
+	assert.Equal(t, []string{"a", "", "b"}, wrapLines(t, "tb-8", "a\n   \nb", 64, false))
+	assert.Equal(t, []string{"a", "b"}, wrapLines(t, "tb-8", "a\n\nb", 64, false))
+}
+
+func TestWrappedTextWordBreakLeadingSpace(t *testing.T) {
+	want := wrapLines(t, "tb-8", "Pearl Harbor Remembrance Day", 50, true)
+	lines := wrapLines(t, "tb-8", " Pearl Harbor Remembrance Day", 50, true)
+	assert.Equal(t, want, lines)
+	assertLinesFit(t, "tb-8", lines, 50)
 }
