@@ -56,7 +56,7 @@
     "react-router": "^8.5.3",
     "react-router-dom": "^7.18.7",
     "react-simple-oauth2-login": "^0.5.4",
-    "vite": "^8.3.5",
+    "vite": "^8.4.4",
     "vite-plugin-svgr": "^4.5.0"
   }
 }
