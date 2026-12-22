@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -179,4 +180,85 @@ def main():
 	require.NoError(t, err)
 	_, err = l.applet.Run(t.Context())
 	require.NoError(t, err)
+}
+
+// The timeout applies to top-level code, which runs while the app loads, as
+// well as to main().
+func TestRenderAppletTimeout(t *testing.T) {
+	tests := map[string]string{
+		"top level": `
+while True:
+    pass
+
+def main():
+    return None
+`,
+		"main": `
+def main():
+    while True:
+        pass
+`,
+	}
+	for name, app := range tests {
+		t.Run(name, func(t *testing.T) {
+			_, err := renderWithDeadline(t, app, WithTimeout(50*time.Millisecond))
+			require.ErrorContains(t, err, ErrTimeout.Error())
+		})
+	}
+}
+
+// renderWithDeadline fails the test, rather than hanging, if the render does
+// not finish.
+func renderWithDeadline(t *testing.T, src string, options ...Option) (RenderResult, error) {
+	t.Helper()
+	type response struct {
+		result RenderResult
+		err    error
+	}
+	path := filepath.Join(t.TempDir(), "app.star")
+	require.NoError(t, os.WriteFile(path, []byte(src), 0o600))
+
+	done := make(chan response, 1)
+	go func() {
+		result, err := RenderApplet(t.Context(), path, nil, options...)
+		done <- response{result, err}
+	}()
+	select {
+	case r := <-done:
+		return r.result, r.err
+	case <-time.After(10 * time.Second):
+		require.FailNow(t, "render did not time out")
+		return RenderResult{}, nil
+	}
+}
+
+// Both the initial load and reloads in watch mode are subject to the timeout.
+func TestLoaderLoadTimeout(t *testing.T) {
+	dir := t.TempDir()
+	const app = `
+while True:
+    pass
+
+def main():
+    return None
+`
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "app.star"), []byte(app), 0o600))
+	root, err := os.OpenRoot(dir)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = root.Close() })
+
+	done := make(chan error, 1)
+	go func() {
+		l, err := NewLoader("app.star", root, true, nil, nil, "", WithTimeout(50*time.Millisecond))
+		if err == nil {
+			_, err = l.renderApplet(context.Background(), nil)
+		}
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		require.ErrorContains(t, err, ErrTimeout.Error())
+	case <-time.After(10 * time.Second):
+		require.FailNow(t, "load did not time out")
+	}
 }
