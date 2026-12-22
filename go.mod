@@ -13,7 +13,7 @@ require (
 	github.com/gabriel-vasile/mimetype v1.4.17
 	github.com/gitsight/go-vcsurl v1.0.1
 	github.com/go-playground/validator/v10 v10.30.6
-	github.com/gohugoio/hashstructure v0.6.0
+	github.com/gohugoio/hashstructure v1.1.0
 	github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b
 	github.com/google/tink/go v1.7.0
 	github.com/gorilla/websocket v1.5.3
@@ -32,8 +32,8 @@ require (
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0
-	github.com/srwiley/oksvg v0.0.0-20221011165216-be6e8873101c
-	github.com/srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef
+	github.com/srwiley/oksvg v0.1.0
+	github.com/srwiley/rasterx v0.0.0-20261128054241-78f2104be592
 	github.com/stretchr/testify v1.12.1
 	github.com/tronbyt/gg v0.0.0-20220808163829-95806fa1d427
 	github.com/tronbyt/go-libwebp v0.0.0-20251221160926-0c04b4a7738a
