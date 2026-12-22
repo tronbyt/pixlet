@@ -94,7 +94,10 @@ func NewLoader(
 		metaUpdates:      make(chan metaUpdate, 10),
 	}
 
-	if err := l.loadApplet(); err != nil {
+	ctx, cancel := withTimeout(context.Background(), conf.Timeout)
+	defer cancel()
+
+	if err := l.loadApplet(ctx); err != nil {
 		slog.Error("Loading applet", "error", err)
 	}
 
@@ -287,7 +290,7 @@ func (l *Loader) CallSchemaHandler(ctx context.Context, config map[string]any, h
 	return l.applet.CallSchemaHandler(ctx, handlerName, parameter, config)
 }
 
-func (l *Loader) loadApplet() error {
+func (l *Loader) loadApplet(ctx context.Context) error {
 	opts := []runtime.AppletOption{
 		runtime.WithCanvasMeta(l.conf.Meta),
 		runtime.WithLocation(l.conf.Location),
@@ -297,7 +300,7 @@ func (l *Loader) loadApplet() error {
 		opts = append(opts, runtime.WithHostInfo(*l.conf.HostInfo))
 	}
 
-	app, err := runtime.NewAppletFromRoot(context.Background(), l.root, l.conf.Path, opts...)
+	app, err := runtime.NewAppletFromRoot(ctx, l.root, l.conf.Path, opts...)
 	l.markInitialLoadComplete()
 	if err != nil {
 		return err
@@ -313,8 +316,11 @@ func (l *Loader) GetMainFile() string {
 }
 
 func (l *Loader) renderApplet(ctx context.Context, config map[string]any) (RenderResult, error) {
+	ctx, cancel := withTimeout(ctx, l.conf.Timeout)
+	defer cancel()
+
 	if l.watch {
-		if err := l.loadApplet(); err != nil {
+		if err := l.loadApplet(ctx); err != nil {
 			return RenderResult{}, err
 		}
 	}
@@ -391,6 +397,11 @@ func RenderAppletRoot(ctx context.Context, root *os.Root, path string, config ma
 		}))
 	}
 
+	// Top-level code runs while the applet loads, so the timeout covers both
+	// loading and rendering.
+	ctx, cancel := withTimeout(ctx, conf.Timeout)
+	defer cancel()
+
 	applet, err := runtime.NewAppletFromRoot(ctx, root, path, opts...)
 	if err != nil {
 		return RenderResult{Output: output}, err
@@ -404,6 +415,18 @@ func RenderAppletRoot(ctx context.Context, root *os.Root, path string, config ma
 
 var ErrTimeout = errors.New("render timeout")
 
+// withTimeout limits ctx to timeout, or leaves it unlimited if timeout is not
+// positive.
+func withTimeout(ctx context.Context, timeout time.Duration) (context.Context, context.CancelFunc) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if timeout <= 0 {
+		return ctx, func() {}
+	}
+	return context.WithTimeoutCause(ctx, timeout, fmt.Errorf("%w after %s", ErrTimeout, timeout))
+}
+
 // asPanicError converts a recovered panic value into an error, preserving a
 // render.PanicError (which already carries the original stack) as-is.
 func asPanicError(r any) error {
@@ -414,15 +437,6 @@ func asPanicError(r any) error {
 }
 
 func renderApplet(ctx context.Context, applet *runtime.Applet, conf *RenderConfig) (RenderResult, error) {
-	if ctx == nil {
-		ctx = context.Background()
-	}
-	if conf.Timeout > 0 {
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeoutCause(ctx, conf.Timeout, fmt.Errorf("%w after %s", ErrTimeout, conf.Timeout))
-		defer cancel()
-	}
-
 	meta := conf.Meta
 	filters := conf.Filters
 

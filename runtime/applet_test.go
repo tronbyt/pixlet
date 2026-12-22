@@ -3,11 +3,14 @@ package runtime
 import (
 	"archive/zip"
 	"bytes"
+	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
 	"testing/fstest"
+	"time"
 
 	starlibbase64 "github.com/qri-io/starlib/encoding/base64"
 	"github.com/stretchr/testify/assert"
@@ -481,3 +484,36 @@ func TestRoot(t *testing.T) {
 }
 
 // TODO: test Screens, especially Screens.Render()
+
+// Canceling the context stops top-level code, including in a loaded file.
+func TestLoadStopsWhenContextIsDone(t *testing.T) {
+	const spin = "while True:\n    pass\n"
+	const mainFn = "def main():\n    return None\n"
+	tests := map[string]fstest.MapFS{
+		"main file": {
+			"main.star": {Data: []byte(spin + mainFn)},
+		},
+		"loaded file": {
+			"main.star":  {Data: []byte("load(\"a_lib.star\", \"x\")\n" + mainFn)},
+			"a_lib.star": {Data: []byte(spin + "x = 1\n")},
+		},
+	}
+	for name, vfs := range tests {
+		t.Run(name, func(t *testing.T) {
+			ctx, cancel := context.WithTimeoutCause(t.Context(), 50*time.Millisecond, errors.New("took too long"))
+			defer cancel()
+
+			done := make(chan error, 1)
+			go func() {
+				_, err := NewAppletFromFS(ctx, vfs, "main.star")
+				done <- err
+			}()
+			select {
+			case err := <-done:
+				require.ErrorContains(t, err, "took too long")
+			case <-time.After(10 * time.Second):
+				require.FailNow(t, "load did not stop")
+			}
+		})
+	}
+}

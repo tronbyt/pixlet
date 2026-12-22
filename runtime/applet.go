@@ -459,10 +459,7 @@ func (a *Applet) Call(ctx context.Context, callable *starlark.Function, args ...
 	t := a.newThread(ctx)
 	defer starlarkutil.RunOnExitFuncs(t)
 
-	stop := context.AfterFunc(ctx, func() {
-		t.Cancel(context.Cause(ctx).Error())
-	})
-	defer stop()
+	defer cancelWithContext(ctx, t)()
 
 	resultVal, err := starlark.Call(t, callable, args, nil)
 	if err != nil {
@@ -600,6 +597,7 @@ func (a *Applet) ensureLoaded(ctx context.Context, fsys fs.FS, pathToLoad string
 
 	thread := a.newThread(ctx)
 	defer starlarkutil.RunOnExitFuncs(thread)
+	defer cancelWithContext(ctx, thread)()
 
 	// override loader to allow loading starlark files
 	thread.Load = func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
@@ -810,6 +808,14 @@ func (a *Applet) newThread(ctx context.Context) *starlark.Thread {
 	}
 
 	return t
+}
+
+// cancelWithContext cancels the thread when ctx is done. The returned function
+// detaches the thread from ctx.
+func cancelWithContext(ctx context.Context, t *starlark.Thread) (stop func() bool) {
+	return context.AfterFunc(ctx, func() {
+		t.Cancel(context.Cause(ctx).Error())
+	})
 }
 
 func (a *Applet) loadModule(thread *starlark.Thread, module string) (starlark.StringDict, error) {
