@@ -12,7 +12,7 @@ import (
 
 func main() {
 	slog.SetDefault(slog.New(
-		tint.NewHandler(os.Stderr, &tint.Options{
+		tint.NewTextHandler(os.Stderr, &tint.Options{
 			Level:      slog.LevelInfo,
 			TimeFormat: time.TimeOnly,
 			NoColor:    !isatty.IsTerminal(os.Stderr.Fd()),
