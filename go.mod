@@ -55,7 +55,7 @@ require (
 	github.com/antchfx/xpath v1.4.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/chzyer/readline v1.5.1 // indirect
-	github.com/dmarkham/enumer v1.6.1 // indirect
+	github.com/dmarkham/enumer v1.7.2 // indirect
 	github.com/dustmop/soup v1.1.2-0.20190516214245-38228baa104e // indirect
 	github.com/go-playground/locales v0.14.2 // indirect
 	github.com/go-playground/universal-translator v0.18.2 // indirect
