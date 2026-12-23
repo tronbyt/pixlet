@@ -49,7 +49,7 @@ humanized_url_decode = humanize.url_decode("http://example.com/foo=bar+baz")
 # Assert.
 assert.eq(humanized_time_past, "2 days ago")
 assert.eq(humanized_time_future, "1 day from now")
-assert.eq(humanized_rel_time, "1 day ")
+assert.eq(humanized_rel_time, "1 day")
 assert.eq(humanized_date_format, "2006-01-02")
 assert.eq(humanized_date_format_date, iso_date)
 weekday = now.format("Monday")

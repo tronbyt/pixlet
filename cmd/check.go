@@ -152,7 +152,7 @@ func checkRun(cmd *cobra.Command, args []string, opts *checkOptions) error {
 		renderOpts.silenceOutput = true
 		renderOpts.output = os.DevNull
 		renderOpts.log = slog.New(
-			tint.NewHandler(os.Stderr, &tint.Options{
+			tint.NewTextHandler(os.Stderr, &tint.Options{
 				Level:      slog.LevelWarn,
 				TimeFormat: time.TimeOnly,
 				NoColor:    !isatty.IsTerminal(os.Stderr.Fd()),
