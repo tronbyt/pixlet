@@ -18,8 +18,10 @@ github.com/anthonynsimon/bild v0.17.1 h1:CVcoR+jxUx++UBXpVJHTjt7RmfEbsnhtlqPR5ut
 github.com/anthonynsimon/bild v0.17.1/go.mod h1:eUfWJXV5GGXA2Gobz4osvpJdkdEVZpXwDSJi/PAXnpA=
 github.com/armon/consul-api v0.0.0-20180202201655-eb2c6b5be1b6/go.mod h1:grANhF5doyWs3UAsr3K4I6qtAmlQcZDesFNEHPZAzj8=
 github.com/b5/outline v0.0.0-20210930001007-03f1b39e3ab2/go.mod h1:ml9lPAEMJLY2NqHVyhztZg6ZNvKOgHXSZYMnY1NFSwk=
-github.com/bazelbuild/buildtools v0.0.0-20260528135316-84fa6c32aee6 h1:qoTpOHw6TAC4AtKC/O/Bx2QXn2c8OnzwTOD1nBzLynk=
-github.com/bazelbuild/buildtools v0.0.0-20260528135316-84fa6c32aee6/go.mod h1:PLNUetjLa77TCCziPsz0EI8a6CUxgC+1jgmWv0H25tg=
+github.com/bazel-contrib/buildtools/v10 v10.2.0 h1:HG22nQ6qcfwV5KeRijcDK82k7hHweiqQRT4dwYWoevo=
+github.com/bazel-contrib/buildtools/v10 v10.2.0/go.mod h1:jQ4f8kMxhzCybtyL+MO3UL85evhlO+gekiVwablwqzY=
+github.com/bazelbuild/buildtools v1.0.0-rc.1 h1:pAwLShf5IDiyZE8EcJQWyhhlS7XRE3e7PTNrbfmoMig=
+github.com/bazelbuild/buildtools v1.0.0-rc.1/go.mod h1:qeRAcjyIbkgBo2E2iOXakiAORwVQgf6fdrlpK3rI/Xg=
 github.com/beorn7/perks v0.0.0-20180321164747-3a771d992973/go.mod h1:Dwedo/Wpr24TaqPxmxbtue+5NUziq4I4S80YR8gNf3Q=
 github.com/beorn7/perks v1.0.0/go.mod h1:KWe93zE9D1o94FZ5RNwFwVgaQK1VOXiVxmqh+CedLV8=
 github.com/bsm/ginkgo/v2 v2.12.0 h1:Ny8MWAHyOepLGlLKYmXG4IEkioBysk6GpaRTLC8zwWs=
