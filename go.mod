@@ -5,7 +5,7 @@ go 1.27.1
 require (
 	github.com/antchfx/xmlquery v1.6.0
 	github.com/anthonynsimon/bild v0.17.1
-	github.com/bazelbuild/buildtools v0.0.0-20260528135316-84fa6c32aee6
+	github.com/bazelbuild/buildtools v1.0.0-rc.1
 	github.com/dustin/go-humanize v1.1.0
 	github.com/ericpauley/go-quantize v0.0.0-20200331213906-ae555eb2afa4
 	github.com/fatih/color v1.19.0
@@ -53,6 +53,7 @@ require (
 	github.com/PuerkitoBio/goquery v1.12.0 // indirect
 	github.com/andybalholm/cascadia v1.3.4 // indirect
 	github.com/antchfx/xpath v1.4.0 // indirect
+	github.com/bazel-contrib/buildtools/v10 v10.2.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/chzyer/readline v1.5.1 // indirect
 	github.com/dmarkham/enumer v1.6.1 // indirect
